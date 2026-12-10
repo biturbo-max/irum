@@ -5,6 +5,8 @@ import { status, isLive } from './sync.js';
 import { HOLIDAYS } from './holidays.js';
 import { TT_YEAR, PERIODS, subjectAt, lessonsOn } from './timetable.js';
 import * as U from './util.js';
+import { mealsOn } from './meal.js';
+import { SCHOOL } from './config.js';
 
 const e = U.esc;
 
@@ -146,12 +148,27 @@ function vToday() {
     </div>
 
     <div class="col col-wide">
+    ${mealCard(d)}
     <section class="card memo">
       <div class="ch"><h2>${U.fmtMD(d)}의 메모</h2></div>
       <textarea class="lined" data-input="day-note" placeholder="오늘 배운 것, 어려웠던 것, 내일 할 것" aria-label="하루 메모">${e(state.dayNotes[d] || '')}</textarea>
     </section>
     </div>
   </div>`;
+}
+
+/* ---------- 오늘 탭의 급식 ---------- */
+function mealCard(d) {
+  const m = mealsOn(d);
+  const body = m === undefined ? empty('급식 메뉴를 불러오는 중…')
+    : m === null ? empty('급식 메뉴를 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.')
+    : !m.length ? empty('이날은 급식이 없어요.')
+    : m.map(x => `<div class="meal"><div class="sub-h">${e(x.name)} <small>${e(x.cal)}</small></div>
+        <ul>${x.dishes.map(s => `<li>${e(s.name)}${s.allergy ? ` <small title="알레르기 유발 식품 번호">${e(s.allergy)}</small>` : ''}</li>`).join('')}</ul></div>`).join('');
+  return `<section class="card meals">
+      <div class="ch"><h2>${d === U.today() ? '오늘' : U.fmtMD(d)} 급식</h2><span class="cnt">${e(SCHOOL.name)}</span></div>
+      ${body}
+    </section>`;
 }
 
 /* ---------- 오늘 탭의 수업 시간표 ---------- */

@@ -257,6 +257,13 @@ a.up-t:hover { text-decoration: underline; }
 .ttable td input:focus { outline: 2px solid var(--accent); background: var(--card); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* ---------- 급식 ---------- */
+.meals .meal + .meal { margin-top: 12px; }
+.meals .sub-h { margin-top: 0; }
+.meals .sub-h small { font-weight: 500; color: var(--faint); margin-left: 4px; }
+.meals ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14.5px; }
+.meals li small { font-size: 11px; color: var(--faint); }
+
 /* ---------- 다가오는 일정 ---------- */
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
