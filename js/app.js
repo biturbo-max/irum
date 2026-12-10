@@ -93,6 +93,9 @@ const A = {
   'to-today': () => { ui.date = U.today(); ui.cal = ui.date.slice(0, 7); },
   'cal-month': ({ n }) => { ui.cal = U.shiftMonth(ui.cal, +n); },
   'up-filter': ({ f }) => { ui.upFilter = f; },
+  'vocab-filter': ({ f }) => { ui.vocabFilter = f; ui.vocabRound = 0; },
+  'vocab-next': () => { ui.vocabRound++; },
+  'vocab-known': ({ w }) => { state.vocab[w] ? delete state.vocab[w] : (state.vocab[w] = 1); commit(); },
   'tt-edit': () => { ui.ttEdit = !ui.ttEdit; if (ui.ttEdit) setTimeout(() => $('[data-input="tt"]')?.focus()); },
 
   'toggle-routine': ({ id, d }) => { const m = state.done[d] || (state.done[d] = {}); m[id] ? delete m[id] : (m[id] = 1); commit(); },

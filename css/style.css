@@ -257,6 +257,22 @@ a.up-t:hover { text-decoration: underline; }
 .ttable td input:focus { outline: 2px solid var(--accent); background: var(--card); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* ---------- 영어 단어 30 ---------- */
+.vocab-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.vocab .chip { padding: 5px 12px; font-size: 12.5px; }
+.vgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.vword { position: relative; border-radius: 10px; border: 1px solid var(--line); background: var(--paper-2); border-left: 4px solid var(--accent); transition: background .15s; }
+.vword.e { border-left-color: var(--sat); }
+.vbtn { display: block; width: 100%; text-align: left; padding: 7px 30px 7px 9px; background: none; border: 0; cursor: pointer; color: inherit; }
+.vbtn b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.vtag { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 600; background: var(--accent-soft); color: var(--accent-d); }
+.vword.e .vtag { background: #DEE6EF; color: var(--sat); }
+.vword.on { background: var(--card); opacity: .55; }
+.vword.on b { text-decoration: line-through; }
+.vword.on b::before { content: '✓ '; color: var(--accent); }
+.vdict { position: absolute; right: 5px; top: 6px; font-size: 11px; font-weight: 700; color: var(--muted); text-decoration: none; padding: 2px 4px; border-radius: 6px; }
+.vdict:hover { color: var(--accent); background: var(--accent-soft); }
+
 /* ---------- 급식 ---------- */
 .meals .meal + .meal { margin-top: 12px; }
 .meals .sub-h { margin-top: 0; }

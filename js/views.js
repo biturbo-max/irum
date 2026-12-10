@@ -6,6 +6,7 @@ import { HOLIDAYS } from './holidays.js';
 import { TT_YEAR, PERIODS, subjectAt, lessonsOn } from './timetable.js';
 import * as U from './util.js';
 import { mealsOn } from './meal.js';
+import * as V from './vocab.js';
 import { SCHOOL } from './config.js';
 
 const e = U.esc;
@@ -134,6 +135,7 @@ function vToday() {
     </div>
 
     <div class="col">
+      ${vocabCard()}
       <section class="card">
         <div class="ch"><h2>할 일</h2><span class="cnt">${todos.filter(t => t.done).length}/${todos.length}</span></div>
         <ul class="list">${todos.map(todoRow).join('') || `<li>${empty('오늘 꼭 할 일을 적어 보세요.')}</li>`}</ul>
@@ -155,6 +157,28 @@ function vToday() {
     ${miniMonth()}
     </div>
   </div>`;
+}
+
+/* ---------- 오늘 탭의 영어 단어 30 ---------- */
+function vocabCard() {
+  const T = U.today(), f = ui.vocabFilter, known = state.vocab;
+  const key = `${T}|${f}|${ui.vocabRound}`;
+  if (ui.vocabKey !== key) { ui.vocabSet = V.pick(T, f, ui.vocabRound, known); ui.vocabKey = key; }   // 외움 표시해도 오늘 30개는 그대로
+  const set = ui.vocabSet, done = set.filter(([w]) => known[w]).length;
+  const knownIn = k => Object.keys(known).filter(w => k === 'all' || V.ALL.some(([x, c]) => x === w && c === k)).length;
+  const F = [['all', '전체'], ['c', '공통'], ['e', '선택']];
+  return `<section class="card vocab">
+      <div class="ch"><h2>오늘의 영어 단어</h2><span class="cnt">${done}/${set.length}</span></div>
+      <div class="vocab-bar">
+        <div class="chips" role="group" aria-label="과목 고르기">${F.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="vocab-filter" data-f="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div>
+        <button class="pill sm" data-act="vocab-next">↻ 다른 30개</button>
+      </div>
+      ${set.length ? `<ul class="vgrid">${set.map(([w, k]) => `<li class="vword ${k} ${known[w] ? 'on' : ''}">
+          <button type="button" class="vbtn" data-act="vocab-known" data-w="${e(w)}" aria-pressed="${!!known[w]}" aria-label="${e(w)} 외움 표시"><b>${e(w)}</b><small class="vtag">${V.SUBJECT[k]}</small></button>
+          <a class="vdict" href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}" target="_blank" rel="noopener" aria-label="${e(w)} 뜻 보기">뜻</a>
+        </li>`).join('')}</ul>` : empty('이 과목 단어를 모두 외웠어요! 🎉')}
+      <p class="hint-line">단어를 누르면 <b>외움</b>으로 표시돼요. 외운 단어는 다음 세트에 나오지 않아요. · 외운 단어 ${knownIn(f)} / ${V.COUNT[f]}</p>
+    </section>`;
 }
 
 /* ---------- 오늘 탭의 급식 ---------- */
