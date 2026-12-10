@@ -117,6 +117,7 @@ function vToday() {
 
   <div class="grid">
     <div class="col">
+    ${timetable(d)}
     <section class="card tape">
       <div class="ch"><h2>하루 일정</h2><button class="pill" data-act="new-event" data-d="${d}">+ 자세히 추가</button></div>
       <ul class="timeline">${tl.map(tlRow).join('') || `<li>${empty('아직 일정이 없어요.')}</li>`}</ul>
@@ -145,7 +146,6 @@ function vToday() {
     </div>
 
     <div class="col col-wide">
-    ${timetable(d)}
     <section class="card memo">
       <div class="ch"><h2>${U.fmtMD(d)}의 메모</h2></div>
       <textarea class="lined" data-input="day-note" placeholder="오늘 배운 것, 어려웠던 것, 내일 할 것" aria-label="하루 메모">${e(state.dayNotes[d] || '')}</textarea>
