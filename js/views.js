@@ -11,7 +11,7 @@ import { SCHOOL } from './config.js';
 
 const e = U.esc;
 
-export const TABS = [['today', '오늘'], ['upcoming', '다가오는 일정'], ['calendar', '캘린더'], ['notes', '노트'], ['money', '용돈'], ['shopping', '준비물']];
+export const TABS = [['today', '오늘'], ['vocab', '오늘의 영어 단어'], ['upcoming', '다가오는 일정'], ['calendar', '캘린더'], ['notes', '노트'], ['money', '용돈'], ['shopping', '준비물']];
 
 export const CATS = [['식비', '#C2653F'], ['주거', '#7A5C45'], ['교통', '#6E8B5E'], ['통신·구독', '#D8A23E'], ['카드·대출', '#8E6C8A'], ['쇼핑', '#D98E73'], ['여가', '#5F8A8B'], ['의료·건강', '#9DAF7E'], ['기타', '#B8A894']];
 export const catColor = c => (CATS.find(x => x[0] === c) || CATS[CATS.length - 1])[1];
@@ -179,6 +179,13 @@ function vocabCard() {
         </li>`).join('')}</ul>` : empty('이 과목 단어를 모두 외웠어요! 🎉')}
       <p class="hint-line">단어를 누르면 <b>외움</b>으로 표시돼요. 외운 단어는 다음 세트에 나오지 않아요. · 외운 단어 ${knownIn(f)} / ${V.COUNT[f]}</p>
     </section>`;
+}
+
+/* ---------- 영어 단어 탭 ---------- */
+function vVocab() {
+  return `
+  <div class="page-head"><div><p class="eyebrow">2022 개정 교육과정 기본 어휘 · 고등학교</p><h1>오늘의 영어 단어</h1></div></div>
+  <div class="vocab-page">${vocabCard()}</div>`;
 }
 
 /* ---------- 오늘 탭의 급식 ---------- */
@@ -476,4 +483,4 @@ function vShopping() {
   </div>`;
 }
 
-export const views = { today: vToday, upcoming: vUpcoming, calendar: vCalendar, notes: vNotes, money: vMoney, shopping: vShopping };
+export const views = { today: vToday, vocab: vVocab, upcoming: vUpcoming, calendar: vCalendar, notes: vNotes, money: vMoney, shopping: vShopping };
