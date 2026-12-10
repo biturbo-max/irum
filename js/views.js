@@ -208,25 +208,35 @@ function deviceCard(d) {
     </section>`;
 }
 
-/* ---------- 오늘 탭의 영어 단어 30 ---------- */
+/* ---------- 오늘 탭의 영어 단어 30 (공부 / 복습) ---------- */
 function vocabCard() {
-  const T = U.today(), f = ui.vocabFilter, known = state.vocab;
-  const key = `${T}|${f}|${ui.vocabRound}`;
-  if (ui.vocabKey !== key) { ui.vocabSet = V.pick(T, f, ui.vocabRound, known); ui.vocabKey = key; }   // 외움 표시해도 오늘 30개는 그대로
-  const set = ui.vocabSet, done = set.filter(([w]) => known[w]).length;
+  const T = U.today(), f = ui.vocabFilter, known = state.vocab, rev = ui.vocabMode === 'review';
+  const nKnown = Object.keys(known).length;
+  const key = rev ? `R|${T}|${ui.vocabRound}` : `${T}|${f}|${ui.vocabRound}`;
+  if (ui.vocabKey !== key) { ui.vocabSet = rev ? V.pickReview(T, ui.vocabRound, known) : V.pick(T, f, ui.vocabRound, known); ui.vocabKey = key; ui.vocabShow = {}; }   // 표시를 바꿔도 지금 30개는 그대로
+  const set = ui.vocabSet, show = ui.vocabShow || {};
+  const done = rev ? set.filter(([w]) => show[w] === 'ok' || show[w] === 'again').length : set.filter(([w]) => known[w]).length;
   const knownIn = k => Object.keys(known).filter(w => k === 'all' || V.ALL.some(([x, c]) => x === w && c === k)).length;
   const F = [['all', '전체'], ['c', '공통'], ['e', '선택']];
+  const tile = ([w, k]) => {
+    const hidden = rev ? !show[w] : ui.vocabHide, mark = rev ? show[w] : known[w] ? 'on' : '';
+    const meaning = `<span class="vko ${hidden ? 'hide' : ''}">${e(V.KO[w] || '')}</span>`;
+    return `<li class="vword ${k} ${mark === 'on' || mark === 'ok' ? 'on' : ''} ${mark === 'again' ? 'again' : ''}">
+      <button type="button" class="vbtn" data-act="${rev ? 'vocab-reveal' : 'vocab-known'}" data-w="${e(w)}" aria-label="${rev ? `${e(w)} 뜻 보기` : `${e(w)} 외움 표시`}"><b>${e(w)}</b>${meaning}<small class="vtag">${V.SUBJECT[k]}</small></button>
+      ${rev && show[w] === 'shown' ? `<span class="vrev"><button class="pill sm" data-act="vocab-ok" data-w="${e(w)}">✓ 기억나요</button><button class="pill sm" data-act="vocab-again" data-w="${e(w)}">↺ 다시</button></span>` : ''}
+      <a class="vdict" href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}" target="_blank" rel="noopener" aria-label="${e(w)} 사전에서 보기">사전</a>
+    </li>`;
+  };
   return `<section class="card vocab">
       <div class="ch"><h2>오늘의 영어 단어</h2><span class="cnt">${done}/${set.length}</span></div>
+      <div class="chips vmode" role="group" aria-label="공부·복습"><button class="chip ${rev ? '' : 'on'}" data-act="vocab-mode" data-m="learn" aria-pressed="${!rev}">📖 오늘의 30</button><button class="chip ${rev ? 'on' : ''}" data-act="vocab-mode" data-m="review" aria-pressed="${rev}">🔁 복습 ${nKnown}</button></div>
       <div class="vocab-bar">
-        <div class="chips" role="group" aria-label="과목 고르기">${F.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="vocab-filter" data-f="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div>
+        ${rev ? '<span class="hint-line">외운 지 오래된 단어부터 나와요. 단어를 눌러 뜻을 확인하세요.</span>'
+          : `<div class="chips" role="group" aria-label="과목 고르기">${F.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="vocab-filter" data-f="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}<button class="chip ${ui.vocabHide ? 'on' : ''}" data-act="vocab-hide" aria-pressed="${!!ui.vocabHide}">뜻 가리기</button></div>`}
         <button class="pill sm" data-act="vocab-next">↻ 다른 30개</button>
       </div>
-      ${set.length ? `<ul class="vgrid">${set.map(([w, k]) => `<li class="vword ${k} ${known[w] ? 'on' : ''}">
-          <button type="button" class="vbtn" data-act="vocab-known" data-w="${e(w)}" aria-pressed="${!!known[w]}" aria-label="${e(w)} 외움 표시"><b>${e(w)}</b><small class="vtag">${V.SUBJECT[k]}</small></button>
-          <a class="vdict" href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}" target="_blank" rel="noopener" aria-label="${e(w)} 뜻 보기">뜻</a>
-        </li>`).join('')}</ul>` : empty('이 과목 단어를 모두 외웠어요! 🎉')}
-      <p class="hint-line">단어를 누르면 <b>외움</b>으로 표시돼요. 외운 단어는 다음 세트에 나오지 않아요. · 외운 단어 ${knownIn(f)} / ${V.COUNT[f]}</p>
+      ${set.length ? `<ul class="vgrid">${set.map(tile).join('')}</ul>` : empty(rev ? '아직 외운 단어가 없어요. 오늘의 30에서 단어를 눌러 외움으로 표시해 보세요.' : '이 과목 단어를 모두 외웠어요! 🎉')}
+      <p class="hint-line">${rev ? '<b>✓ 기억나요</b>는 뒤로 미루고, <b>↺ 다시</b>는 외울 단어로 돌려보내요.' : '단어를 누르면 <b>외움</b>으로 표시돼요. 외운 단어는 <b>복습</b>에서 다시 만나요.'} · 외운 단어 ${knownIn(rev ? 'all' : f)} / ${V.COUNT[rev ? 'all' : f]}</p>
     </section>`;
 }
 

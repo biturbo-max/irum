@@ -332,6 +332,14 @@ a.up-t:hover { text-decoration: underline; }
 .vword.on { background: var(--card); opacity: .55; }
 .vword.on b { text-decoration: line-through; }
 .vword.on b::before { content: '✓ '; color: var(--accent); }
+.vko { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-2); line-height: 1.3; }
+.vko.hide { color: transparent; background: var(--line); border-radius: 4px; user-select: none; }
+.vword.again { opacity: .6; }
+.vword.again b::before { content: '↺ '; color: var(--sat); }
+.vrev { display: flex; gap: 4px; padding: 0 8px 8px; }
+.vrev .pill { flex: 1; padding: 3px 4px; font-size: 11.5px; }
+.vmode { margin-bottom: 8px; }
+.vmode .chip { font-weight: 700; }
 .vdict { position: absolute; right: 5px; top: 6px; font-size: 11px; font-weight: 700; color: var(--muted); text-decoration: none; padding: 2px 4px; border-radius: 6px; }
 .vdict:hover { color: var(--accent); background: var(--accent-soft); }
 
