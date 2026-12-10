@@ -132,10 +132,6 @@ function vToday() {
       </form>
       ${googleHint()}
     </section>
-    </div>
-
-    <div class="col">
-      ${vocabCard()}
       <section class="card">
         <div class="ch"><h2>할 일</h2><span class="cnt">${todos.filter(t => t.done).length}/${todos.length}</span></div>
         <ul class="list">${todos.map(todoRow).join('') || `<li>${empty('오늘 꼭 할 일을 적어 보세요.')}</li>`}</ul>
@@ -146,6 +142,10 @@ function vToday() {
         <div class="ch"><h2>다가오는 일정</h2><a class="pill" href="#upcoming">모두 보기</a></div>
         ${up.length ? up.map(([dd, items]) => `<div class="up-mini"><b class="${dayClass(dd)}">${U.fmtMD(dd)} <small>${U.relDay(dd)}</small></b><ul>${items.slice(0, 3).map(upItem).join('')}</ul></div>`).join('') : empty('일주일 안에 잡힌 일정이 없어요.')}
       </section>
+    </div>
+
+    <div class="col">
+      ${vocabCard()}
     </div>
 
     <div class="col col-wide">
