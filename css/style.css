@@ -51,8 +51,15 @@ small { font-size: 12px; }
 /* ---------- 뼈대 ---------- */
 .shell { max-width: 1240px; margin: 0 auto; padding: 0 24px 48px; }
 .top { display: flex; align-items: center; gap: 18px; padding: 22px 0 18px; }
-.brand { display: flex; align-items: baseline; gap: 8px; text-decoration: none; flex-shrink: 0; }
-.brand-mark { font-family: var(--hand); font-size: 38px; line-height: 1; color: var(--accent); transform: rotate(-4deg); }
+.brand { display: flex; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+.brand-mark { font-family: var(--hand); font-size: 38px; line-height: 1; color: var(--accent); transform: rotate(-4deg); text-decoration: none; }
+/* 학교 이름·주소: LEARNING PLANNER 글자 폭에 맞춰 글자를 고르게 벌림 */
+.brand-text { display: inline-grid; gap: 1px; padding-bottom: 3px; }
+.brand-school { display: grid; gap: 1px; text-decoration: none; color: inherit; }
+.brand-school .spread { width: 0; min-width: 100%; display: flex; justify-content: space-between; white-space: nowrap; }
+.brand-school .spread:first-child { font-size: 12.5px; font-weight: 800; color: var(--ink-2); line-height: 1.2; }
+.brand-school .url { font-size: 9px; color: var(--muted); line-height: 1.2; letter-spacing: 0; }
+.brand-school:hover .spread { color: var(--accent-d); }
 .brand-sub { font-family: var(--serif); font-size: 12px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
 
 #tabs { display: flex; gap: 2px; padding: 5px; background: rgba(255, 252, 246, .75); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); overflow-x: auto; scrollbar-width: none; }
@@ -491,7 +498,7 @@ dialog .opt { margin-bottom: 14px; }
 @media (max-width: 760px) {
   .shell { padding: 0 14px calc(90px + env(safe-area-inset-bottom)); }
   .top { gap: 10px; padding: 14px 0 12px; }
-  .brand-sub { display: none; }
+  .brand-sub, .brand-school { display: none; }
   #tabs { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 20; justify-content: space-between; box-shadow: 0 12px 30px -10px rgba(60, 40, 20, .35); background: rgba(255, 252, 246, .92); }
   #tabs a { padding: 9px 8px; font-size: 12.5px; }
   .grid, .notes-grid, .shop-grid { grid-template-columns: 1fr; }
