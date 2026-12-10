@@ -131,7 +131,6 @@ function vToday() {
       </form>
       ${googleHint()}
     </section>
-    ${miniMonth()}
     </div>
 
     <div class="col">
@@ -153,6 +152,7 @@ function vToday() {
       <div class="ch"><h2>${U.fmtMD(d)}의 메모</h2></div>
       <textarea class="lined" data-input="day-note" placeholder="오늘 배운 것, 어려웠던 것, 내일 할 것" aria-label="하루 메모">${e(state.dayNotes[d] || '')}</textarea>
     </section>
+    ${miniMonth()}
     </div>
   </div>`;
 }
@@ -166,7 +166,7 @@ function mealCard(d) {
     : m.map(x => `<div class="meal"><div class="sub-h">${e(x.name)} <small>${e(x.cal)}</small></div>
         <ul>${x.dishes.map(s => `<li>${e(s.name)}${s.allergy ? ` <small title="알레르기 유발 식품 번호">${e(s.allergy)}</small>` : ''}</li>`).join('')}</ul></div>`).join('');
   return `<section class="card meals">
-      <div class="ch"><h2>${d === U.today() ? '오늘' : U.fmtMD(d)} 급식</h2><span class="cnt">${e(SCHOOL.name)}</span></div>
+      <div class="ch"><h2>${d === U.today() ? '오늘의' : U.fmtMD(d) + '의'} 학교급식</h2><span class="cnt">${e(SCHOOL.name)}</span></div>
       ${body}
     </section>`;
 }
