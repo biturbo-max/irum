@@ -18,6 +18,8 @@
   --mustard-soft: #F7E9C8;
   --sun: #B94A3A;
   --sat: #4E6F93;
+  --plum: #7A4F8C;
+  --plum-soft: #EDE1F2;
   --radius: 18px;
   --shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 10px 28px -16px rgba(92, 62, 34, .35), 0 2px 6px -3px rgba(92, 62, 34, .12);
   --serif: "Gowun Batang", "Nanum Myeongjo", serif;
@@ -256,6 +258,27 @@ a.up-t:hover { text-decoration: underline; }
 .ttable td input { width: 100%; height: 100%; min-height: 40px; border: 0; background: transparent; text-align: center; font: inherit; font-weight: 700; color: var(--ink); border-radius: 8px; padding: 0 2px; }
 .ttable td input:focus { outline: 2px solid var(--accent); background: var(--card); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 학사일정 ---------- */
+.up.sch .mark, .mcell .dots i.sch, .cell .dots i.sch { background: var(--plum); }
+.up.sch .up-t { color: var(--plum); font-weight: 600; }
+.up.sch small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.tag.sch { background: var(--plum-soft); color: var(--plum); }
+.cell .sch { display: block; font-size: 11px; font-weight: 600; color: var(--plum); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend i.sch { background: var(--plum-soft); border: 1px solid var(--plum); }
+.sch-t { color: var(--plum); font-weight: 600; }
+
+/* ---------- 구암 리로스쿨 배너 ---------- */
+.riro { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; text-decoration: none; color: #fff;
+  background: linear-gradient(135deg, #2F4A6B 0%, #3D6189 100%); box-shadow: 0 10px 24px -12px rgba(31, 52, 80, .7); transition: transform .15s, box-shadow .15s; }
+.riro:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -12px rgba(31, 52, 80, .8); }
+.riro:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.riro-mark { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: #fff; color: #2F4A6B; font-size: 24px; font-weight: 900; font-family: Georgia, serif; }
+.riro-txt { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.riro-txt small { font-size: 11.5px; color: rgba(255, 255, 255, .75); }
+.riro-txt b { font-size: 19px; letter-spacing: -.01em; }
+.riro-txt em { font-style: normal; font-size: 12px; color: rgba(255, 255, 255, .7); }
+.riro-go { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .16); font-size: 17px; font-weight: 700; }
 
 /* ---------- 영어 단어 30 ---------- */
 .vocab-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }

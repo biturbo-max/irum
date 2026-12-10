@@ -8,6 +8,7 @@ import { configured } from './google-auth.js';
 import { fileUrl } from './drive.js';
 import { views, TABS } from './views.js';
 import { onMeal } from './meal.js';
+import { onSchool } from './school.js';
 import * as research from './research.js';
 
 const $ = s => document.querySelector(s);
@@ -284,6 +285,7 @@ async function doConnect() {
 }
 
 onMeal(() => softRender());
+onSchool(() => softRender());
 sync.onStatus(kind => { if (kind === 'status') { renderPill(); if ($('#setDlg').open) renderSettings(); } else softRender(); });
 
 // 드라이브 기록과 이 기기 기록이 둘 다 바뀌었을 때 고르게 하기

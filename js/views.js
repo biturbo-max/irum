@@ -7,6 +7,7 @@ import { TT_YEAR, PERIODS, subjectAt, lessonsOn } from './timetable.js';
 import * as U from './util.js';
 import { mealsOn } from './meal.js';
 import * as V from './vocab.js';
+import { schoolOn, schoolStarts, schoolLabel } from './school.js';
 import { SCHOOL } from './config.js';
 
 const e = U.esc;
@@ -42,6 +43,7 @@ function upcoming(n) {
   for (let i = 0; i < n; i++) {
     const d = U.addDays(T, i), items = [];
     if (HOLIDAYS[d]) items.push({ type: 'hol', title: HOLIDAYS[d] });
+    schoolStarts(d, i === 0).forEach(x => items.push({ type: 'sch', title: schoolLabel(x), grades: x.grades }));
     eventsOn(d).forEach(x => items.push({ ...x, type: x.src }));
     const paid = state.money.paid[d.slice(0, 7)] || {};
     billsOn(d).forEach(b => items.push({ type: 'bill', title: `${b.name} 납부`, amount: b.amount, paid: !!paid[b.id] }));
@@ -53,6 +55,7 @@ function upcoming(n) {
 
 function upItem(x) {
   if (x.type === 'hol') return `<li class="up hol"><span class="mark"></span><span class="up-t">${e(x.title)}</span><span class="tag hol">공휴일</span></li>`;
+  if (x.type === 'sch') return `<li class="up sch"><span class="mark"></span><span class="up-t">${e(x.title)}${x.grades ? ` <small>${x.grades}</small>` : ''}</span><span class="tag sch">학사</span></li>`;
   if (x.type === 'bill') return `<li class="up bill ${x.paid ? 'done' : ''}"><span class="mark"></span><span class="up-t">${e(x.title)}</span><span class="amt">${U.won(x.amount)}</span></li>`;
   if (x.type === 'todo') return `<li class="up todo"><span class="mark"></span><span class="up-t">${e(x.title)}</span><span class="tag">할 일</span></li>`;
   if (x.type === 'g') return `<li class="up g"><span class="mark"></span><span class="tm">${timeLabel(x.start, x.end)}</span><a class="up-t" href="${e(x.link)}" target="_blank" rel="noopener">${e(x.title)}</a><span class="tag g">구글</span></li>`;
@@ -90,7 +93,7 @@ function vToday() {
 
   const ws = U.weekStart(d);
   const week = [...Array(7)].map((_, i) => {
-    const dd = U.addDays(ws, i), has = eventsOn(dd).length || HOLIDAYS[dd];
+    const dd = U.addDays(ws, i), has = eventsOn(dd).length || HOLIDAYS[dd] || schoolStarts(dd).length;
     return `<button class="wd ${dd === d ? 'sel' : ''} ${dd === T ? 'now' : ''}" data-act="day" data-d="${dd}" aria-label="${U.fmtFull(dd)}" ${dd === d ? 'aria-current="date"' : ''}>
       <span class="w ${dayClass(dd)}">${U.WEEK[i]}</span><span class="n">${dayNum(dd)}</span><i class="${has ? 'on' : ''}"></i></button>`;
   }).join('');
@@ -102,7 +105,7 @@ function vToday() {
   <section class="hero card">
     <div class="hero-date">
       <span class="stamp">${U.parseYmd(d).getMonth() + 1}.${dayNum(d)}</span>
-      <div><p class="eyebrow">${U.fmtFull(d)}${HOLIDAYS[d] ? ` · <span class="sun">${e(HOLIDAYS[d])}</span>` : ''}</p>
+      <div><p class="eyebrow">${U.fmtFull(d)}${HOLIDAYS[d] ? ` · <span class="sun">${e(HOLIDAYS[d])}</span>` : ''}${schoolOn(d).map(x => ` · <span class="sch-t">${e(x.name)}</span>`).join('')}</p>
       <h1>${greet}${state.name && isT ? `, <span class="name">${e(state.name)}</span>님` : ''}</h1></div>
     </div>
     <div class="hero-prog" style="--p:${pct}">
@@ -149,6 +152,7 @@ function vToday() {
     </div>
 
     <div class="col col-wide">
+    ${riroBanner()}
     ${mealCard(d)}
     <section class="card memo">
       <div class="ch"><h2>${U.fmtMD(d)}의 메모</h2></div>
@@ -186,6 +190,15 @@ function vVocab() {
   return `
   <div class="page-head"><div><p class="eyebrow">2022 개정 교육과정 기본 어휘 · 고등학교</p><h1>오늘의 영어 단어</h1></div></div>
   <div class="vocab-page">${vocabCard()}</div>`;
+}
+
+/* ---------- 오늘 탭 오른쪽: 구암 리로스쿨 배너 ---------- */
+function riroBanner() {
+  return `<a class="riro" href="https://guam.riroschool.kr" target="_blank" rel="noopener" aria-label="구암 리로스쿨 새 창으로 열기">
+      <span class="riro-mark" aria-hidden="true">R</span>
+      <span class="riro-txt"><small>가정통신문 · 교내활동 공지 · 진로진학</small><b>구암 리로스쿨</b><em>guam.riroschool.kr</em></span>
+      <span class="riro-go" aria-hidden="true">↗</span>
+    </a>`;
 }
 
 /* ---------- 오늘 탭의 급식 ---------- */
@@ -228,13 +241,14 @@ function miniMonth() {
     const cls = [d.slice(0, 7) !== mk && 'out', d === T && 'today', d === ui.date && 'sel'].filter(Boolean).join(' ');
     return `<button class="mcell ${cls}" data-act="day" data-d="${d}" aria-label="${U.fmtFull(d)}${HOLIDAYS[d] ? ` ${e(HOLIDAYS[d])}` : ''}${evs.length ? `, 일정 ${evs.length}개` : ''}">
       <span class="n ${dayClass(d)}">${dayNum(d)}</span>
-      <span class="dots">${evs.slice(0, 3).map(x => `<i class="${x.src}"></i>`).join('')}${bills.length ? '<i class="bill"></i>' : ''}</span>
+      <span class="dots">${schoolOn(d).length ? '<i class="sch"></i>' : ''}${evs.slice(0, 3).map(x => `<i class="${x.src}"></i>`).join('')}${bills.length ? '<i class="bill"></i>' : ''}</span>
     </button>`;
   }).join('');
-  // 이달 일정 목록 (공휴일·내 일정·구글 일정·납부일)
+  // 이달 일정 목록 (공휴일·학사일정·내 일정·구글 일정·납부일)
   const list = [];
   for (let d = first; d.startsWith(mk); d = U.addDays(d, 1)) {
     if (HOLIDAYS[d]) list.push({ d, type: 'hol', title: HOLIDAYS[d] });
+    schoolStarts(d, d === first).forEach(x => list.push({ d, type: 'sch', title: schoolLabel(x) }));
     eventsOn(d).forEach(x => list.push({ d, ...x, type: x.src }));
     billsOn(d).forEach(b => list.push({ d, type: 'bill', title: `${b.name} 납부`, amount: b.amount, paid: !!(state.money.paid[mk] || {})[b.id] }));
   }
@@ -259,7 +273,7 @@ function miniMonth() {
 /* ---------- 다가오는 일정 ---------- */
 function vUpcoming() {
   const all = upcoming(31);
-  const F = [['all', '전체'], ['me', '내 일정'], ['g', '구글'], ['bill', '납부'], ['hol', '공휴일']];
+  const F = [['all', '전체'], ['me', '내 일정'], ['g', '구글'], ['sch', '학사일정'], ['bill', '납부'], ['hol', '공휴일']];
   const filtered = all.map(([d, items]) => [d, ui.upFilter === 'all' ? items : items.filter(x => x.type === ui.upFilter)]).filter(([, items]) => items.length);
   return `
   <div class="page-head">
@@ -290,10 +304,11 @@ function vCalendar() {
     return `<button class="cell ${cls}" data-act="day" data-d="${d}" aria-label="${U.fmtFull(d)}${evs.length ? `, 일정 ${evs.length}개` : ''}">
       <span class="n ${dayClass(d)}">${dayNum(d)}</span>
       ${HOLIDAYS[d] ? `<span class="hol">${e(HOLIDAYS[d])}</span>` : ''}
+      ${schoolOn(d).filter(x => x.start === d || d === first || U.dow(d) === 0).map(x => `<span class="sch">${e(x.name)}</span>`).join('')}
       ${evs.slice(0, 3).map(x => `<span class="ev ${x.src}">${e(x.title)}</span>`).join('')}
       ${evs.length > 3 ? `<span class="more">+${evs.length - 3}</span>` : ''}
       ${bills.length ? '<span class="billdot" title="납부일">₩</span>' : ''}
-      <span class="dots">${evs.slice(0, 4).map(x => `<i class="${x.src}"></i>`).join('')}</span>
+      <span class="dots">${schoolOn(d).length ? '<i class="sch"></i>' : ''}${evs.slice(0, 4).map(x => `<i class="${x.src}"></i>`).join('')}</span>
     </button>`;
   }).join('');
   const d = ui.date, evs = eventsOn(d), bills = billsOn(d);
@@ -313,11 +328,12 @@ function vCalendar() {
   <div class="grid cal-grid">
     <section class="card">
       <div class="cal" role="grid">${U.WEEK.map((w, i) => `<div class="dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('')}${cells}</div>
-      <p class="legend"><i class="me"></i>내 일정 <i class="g"></i>구글 캘린더 <span class="sun">●</span> 공휴일 <span class="billdot">₩</span> 납부일</p>
+      <p class="legend"><i class="me"></i>내 일정 <i class="g"></i>구글 캘린더 <i class="sch"></i>학사일정 <span class="sun">●</span> 공휴일 <span class="billdot">₩</span> 납부일</p>
     </section>
     <section class="card tape">
       <div class="ch"><h2>${U.fmtFull(d)}</h2><button class="pill dark" data-act="goto-day" data-d="${d}">이날 페이지</button></div>
       ${HOLIDAYS[d] ? `<p class="sun strong">${e(HOLIDAYS[d])}</p>` : ''}
+      ${schoolOn(d).map(x => `<p class="sch-t strong">🏫 ${e(schoolLabel(x))}${x.grades ? ` · ${x.grades}` : ''}</p>`).join('')}
       <ul class="timeline">${evs.map(x => x.src === 'g'
         ? `<li class="tl g"><span class="pin"></span><span class="tm">${timeLabel(x.start, x.end)}</span><a class="tt" href="${e(x.link)}" target="_blank" rel="noopener">${e(x.title)}</a><span class="tag g">구글</span></li>`
         : `<li class="tl me"><span class="pin"></span><span class="tm">${timeLabel(x.start, x.end)}</span><button class="tt linkish" data-act="edit-event" data-id="${x.id}">${e(x.title)}</button>${gTag(x)}</li>`).join('') || `<li>${empty('일정이 없어요.')}</li>`}
