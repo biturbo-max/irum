@@ -4,7 +4,8 @@ import { GOOGLE_CLIENT_ID } from './config.js';
 export const SCOPES = [
   'https://www.googleapis.com/auth/drive.file',                    // 이 앱이 만든 파일만
   'https://www.googleapis.com/auth/calendar.events',               // 일정 읽기·쓰기
-  'https://www.googleapis.com/auth/calendar.calendarlist.readonly' // 캘린더 목록
+  'https://www.googleapis.com/auth/calendar.calendarlist.readonly', // 캘린더 목록
+  'https://www.googleapis.com/auth/userinfo.email'                 // 연구 참여 시 학교 계정 확인
 ];
 
 export class AuthError extends Error {}
@@ -14,6 +15,7 @@ let client = null, token = null, expiry = 0;
 
 export const configured = () => !!GOOGLE_CLIENT_ID;
 export const hasToken = () => !!token && Date.now() < expiry;
+export const currentToken = () => token;
 
 function gisReady() {
   return new Promise((resolve, reject) => {
@@ -34,7 +36,7 @@ export async function requestToken(prompt = '') {
   return new Promise((resolve, reject) => {
     client.callback = r => {
       if (r.error) return reject(new AuthError(r.error_description || r.error));
-      if (!oauth2.hasGrantedAllScopes(r, ...SCOPES)) return reject(new AuthError('드라이브·캘린더 권한을 모두 허용해야 동기화할 수 있어요.'));
+      if (!oauth2.hasGrantedAllScopes(r, ...SCOPES)) return reject(new AuthError('드라이브·캘린더·이메일 권한을 모두 허용해야 동기화할 수 있어요.'));
       token = r.access_token;
       expiry = Date.now() + (Number(r.expires_in) - 60) * 1000;
       resolve(token);

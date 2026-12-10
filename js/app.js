@@ -8,6 +8,7 @@ import { configured } from './google-auth.js';
 import { fileUrl } from './drive.js';
 import { views, TABS } from './views.js';
 import { onMeal } from './meal.js';
+import * as research from './research.js';
 
 const $ = s => document.querySelector(s);
 const e = U.esc;
@@ -243,6 +244,7 @@ document.addEventListener('change', async ev => {
   const t = ev.target, k = t.dataset?.change; if (!k) return;
   if (k === 'calendar') { await sync.setCalendar(t.value); toast('이 캘린더를 쓸게요.'); render(); }
   if (k === 'default-sync') { state.settings.defaultSync = t.checked; commit(); }
+  if (k === 'research') { state.settings.research = t.checked; commit(); if (t.checked) research.send(); toast(t.checked ? '연구 참여를 켰어요. 고마워요!' : '연구 참여를 껐어요. 이제 보내지 않아요.'); renderSettings(); }
   if (k === 'import') {
     const file = t.files[0]; if (!file) return;
     try {
@@ -321,6 +323,7 @@ function renderSettings() {
   $('#setBody').innerHTML = `
     <form data-form="name" class="add"><input name="name" value="${e(state.name)}" placeholder="내 이름 (인사말에 표시)" maxlength="20" aria-label="이름"><button class="btn">저장</button></form>
     <h3>구글 드라이브 · 캘린더</h3>${g}
+    <h3>연구 참여 (선택)</h3>${researchBox()}
     <h3>백업</h3>
     <div class="row-btns"><button class="pill" data-act="export">백업 파일 내보내기</button>
       <label class="pill">백업 파일 가져오기<input type="file" accept="application/json,.json" data-change="import" hidden></label>
@@ -349,6 +352,18 @@ function openEvent(id, date) {
   setTimeout(() => f.querySelector('input[name=title]').focus());
 }
 
+function researchBox() {
+  if (!research.ready()) return '<p class="muted small">학교 연구 데이터 수집은 아직 준비 중이에요.</p>';
+  const live = sync.isLive(), sent = meta.researchSent;
+  return `<p class="small">동의서를 낸 학생만 켜 주세요. 켜면 <b>학교 계정(@guam.dge.hs.kr)</b>으로 하루에 한 줄, 아래 <b>숫자만</b> 학교로 보내요.</p>
+    <ul class="bul small"><li>접속 횟수, 할 일·매일 루틴의 전체/완료 개수, 일정 개수</li><li>메모 글자 수, 시간표 입력 칸 수</li></ul>
+    <p class="small"><b>메모·할 일·일정의 내용은 보내지 않아요.</b> 언제든 끌 수 있어요.</p>
+    <label class="opt"><input type="checkbox" data-change="research" ${state.settings.research ? 'checked' : ''} ${live || state.settings.research ? '' : 'disabled'}> 연구에 참여하고 위 숫자를 보내기</label>
+    ${!live ? '<p class="muted small">학교 계정으로 구글에 연결해야 켤 수 있어요.</p>' : ''}
+    ${state.settings.research && sent ? `<p class="muted small">마지막으로 보낸 시각: ${new Date(sent).toLocaleString('ko-KR')}</p>` : ''}`;
+}
+
 /* ---------- 시작 ---------- */
 addEventListener('hashchange', () => { render(); scrollTo({ top: 0 }); $('#view').focus({ preventScroll: true }); });
+research.countOpen();
 render();

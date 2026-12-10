@@ -37,7 +37,7 @@ export function blank() {
       { id: uid(), title: '수행평가 보고서', qty: '1부', done: false }
     ] }],
     tt: {},                       // 수업 시간표 { '요일-교시': '과목' }
-    settings: { calendarId: 'primary', defaultSync: true }
+    settings: { calendarId: 'primary', defaultSync: true, research: false }
   };
 }
 

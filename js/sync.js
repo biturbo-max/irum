@@ -43,6 +43,7 @@ export async function connect() {
     status.calendars = await gcal.listCalendars().catch(() => []);
     await refreshCalendar();
     done();
+    import('./research.js').then(r => r.send());   // 연결된 김에 연구 데이터도 (참여한 경우만)
   } catch (err) { fail(err); throw err; }
 }
 

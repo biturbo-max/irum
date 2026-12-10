@@ -7,3 +7,7 @@ export const GOOGLE_CLIENT_ID = '327751531099-1645shao88ar2sgutdfc1sb8gmdacc49.a
 // 인증키는 공개 저장소에 그대로 보입니다. 사용량 제한이 걸리면 포털에서 새 키를 받아 바꾸세요.
 export const NEIS_KEY = '6dec659c9d1a45dbbed6f4c693b2a0e9';
 export const SCHOOL = { name: '구암고등학교', office: 'D10', code: '7240056' };   // 대구광역시교육청 구암고
+
+// 연구 데이터 수집기 (apps-script/Code.gs를 guam@guam.dge.hs.kr 계정에 웹 앱으로 배포한 주소)
+// 비워 두면 설정의 "연구 참여"가 "준비 중"으로 보이고 아무것도 보내지 않습니다.
+export const RESEARCH_URL = '';
