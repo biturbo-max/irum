@@ -10,4 +10,4 @@ export const SCHOOL = { name: '구암고등학교', office: 'D10', code: '724005
 
 // 연구 데이터 수집기 (apps-script/Code.gs를 guam@guam.dge.hs.kr 계정에 웹 앱으로 배포한 주소)
 // 비워 두면 설정의 "연구 참여"가 "준비 중"으로 보이고 아무것도 보내지 않습니다.
-export const RESEARCH_URL = '';
+export const RESEARCH_URL = 'https://script.google.com/macros/s/AKfycbyeyoVu0xnTY9h3pSQ4VwBNqnC7hj7RWdgu6eM73RUh8eVbOEunM74gpjlVt9MePz7K/exec';
