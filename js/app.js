@@ -6,7 +6,7 @@ import * as U from './util.js';
 import * as sync from './sync.js';
 import { configured } from './google-auth.js';
 import { fileUrl } from './drive.js';
-import { views, TABS } from './views.js';
+import { views, TABS, clock } from './views.js';
 import { onMeal } from './meal.js';
 import { onSchool } from './school.js';
 import * as research from './research.js';
@@ -94,6 +94,21 @@ const A = {
   'to-today': () => { ui.date = U.today(); ui.cal = ui.date.slice(0, 7); },
   'cal-month': ({ n }) => { ui.cal = U.shiftMonth(ui.cal, +n); },
   'up-filter': ({ f }) => { ui.upFilter = f; },
+  'study-start': () => {
+    const subj = ($('#studySubj')?.value || '').trim();
+    if (!subj) { toast('공부할 과목을 먼저 적어 주세요.'); $('#studySubj')?.focus(); return 'skip'; }
+    state.timer = { subj, start: Date.now(), date: ui.date }; commit();
+  },
+  'study-stop': () => {
+    const T = state.timer; if (!T) return;
+    const min = Math.min(720, Math.round((Date.now() - T.start) / 60000));   // ponytail: 12시간 넘게 켜 둔 타이머는 12시간으로 자름
+    state.timer = null;
+    if (min < 1) { commit(); toast('1분이 안 돼서 기록하지 않았어요.'); return; }
+    (state.study[T.date] ||= []).push({ id: U.uid(), subj: T.subj, min }); commit(); toast(`${T.subj} ${min}분을 기록했어요.`);
+  },
+  'study-cancel': () => { if (!confirm('타이머를 기록하지 않고 끌까요?')) return 'skip'; state.timer = null; commit(); },
+  'del-study': ({ id }) => { const L = state.study[ui.date] || []; state.study[ui.date] = L.filter(x => x.id !== id); if (!state.study[ui.date].length) delete state.study[ui.date]; commit(); },
+  'dev-add': ({ k, n }) => { const v = state.device[ui.date] ||= { learn: 0, fun: 0 }; v[k] = Math.max(0, Math.min(1440, (v[k] || 0) + +n)); commit(); },
   'vocab-filter': ({ f }) => { ui.vocabFilter = f; ui.vocabRound = 0; },
   'vocab-next': () => { ui.vocabRound++; },
   'vocab-known': ({ w }) => { state.vocab[w] ? delete state.vocab[w] : (state.vocab[w] = 1); commit(); },
@@ -196,6 +211,7 @@ const F = {
     if (v.repeat) state.routine.push({ id: U.uid(), time: v.time || '09:00', title: v.title });
     else state.events.push(newEvent({ date: ui.date, start: v.time, title: v.title, sync: wantSync() }));
   },
+  study: v => { const min = Math.round(+v.min); if (min > 0) (state.study[ui.date] ||= []).push({ id: U.uid(), subj: v.subj, min: Math.min(720, min) }); },
   todo: v => state.todos.push({ id: U.uid(), date: ui.date, title: v.title, done: false }),
   'quick-event': v => { state.events.push(newEvent(v)); ui.date = v.date; ui.cal = v.date.slice(0, 7); toast(v.sync ? '일정을 추가했어요. 구글 캘린더에도 올릴게요.' : '일정을 추가했어요.'); },
   expense: v => state.money.expenses.push({ id: U.uid(), date: v.date, amount: U.num(v.amount), cat: v.cat, memo: v.memo || '' }),
@@ -240,6 +256,7 @@ document.addEventListener('input', ev => {
   if (k === 'day-note') { v.trim() ? (state.dayNotes[ui.date] = v) : delete state.dayNotes[ui.date]; }
   if (k === 'page-title' || k === 'page-body') { const p = byId(state.pages, t.dataset.id); if (p) { p[k === 'page-title' ? 'title' : 'body'] = v; p.updatedAt = Date.now(); } }
   if (k === 'tt') { v.trim() ? (state.tt[t.dataset.k] = v.trim()) : delete state.tt[t.dataset.k]; }
+  if (k === 'dev') { const n = Math.max(0, Math.min(1440, Math.round(+v || 0))); (state.device[ui.date] ||= { learn: 0, fun: 0 })[t.dataset.k] = n; }
   if (k === 'list-title') { const L = byId(state.shopping, t.dataset.id); if (L && v.trim()) L.title = v.trim(); }
   commit();
 });
@@ -361,7 +378,7 @@ function researchBox() {
   if (!research.ready()) return '<p class="muted small">학교 연구 데이터 수집은 아직 준비 중이에요.</p>';
   const live = sync.isLive(), sent = meta.researchSent;
   return `<p class="small">동의서를 낸 학생만 켜 주세요. 켜면 <b>학교 계정(@guam.dge.hs.kr)</b>으로 하루에 한 줄, 아래 <b>숫자만</b> 학교로 보내요.</p>
-    <ul class="bul small"><li>접속 횟수, 할 일·매일 루틴의 전체/완료 개수, 일정 개수</li><li>메모 글자 수, 시간표 입력 칸 수</li></ul>
+    <ul class="bul small"><li>접속 횟수, 할 일·매일 루틴의 전체/완료 개수, 일정 개수</li><li>공부 시간(분)과 공부한 과목 수, 스마트 기기 학습용·여가용 시간(분)</li><li>외운 영어 단어 수, 메모 글자 수, 시간표 입력 칸 수</li></ul>
     <p class="small"><b>메모·할 일·일정의 내용은 보내지 않아요.</b> 언제든 끌 수 있어요.</p>
     <label class="opt"><input type="checkbox" data-change="research" ${state.settings.research ? 'checked' : ''} ${live || state.settings.research ? '' : 'disabled'}> 연구에 참여하고 위 숫자를 보내기</label>
     ${!live ? '<p class="muted small">학교 계정으로 구글에 연결해야 켤 수 있어요.</p>' : ''}
@@ -371,4 +388,6 @@ function researchBox() {
 /* ---------- 시작 ---------- */
 addEventListener('hashchange', () => { render(); scrollTo({ top: 0 }); $('#view').focus({ preventScroll: true }); });
 research.countOpen();
+// 공부 타이머: 화면 전체를 다시 그리지 않고 시계 글자만 1초마다
+setInterval(() => { const el = document.getElementById('timerClock'); if (el && state.timer) el.textContent = clock(Date.now() - state.timer.start); }, 1000);
 render();

@@ -18,7 +18,12 @@ export function summary(d) {
     routineTotal: state.routine.length, routineDone: state.routine.filter(r => done[r.id]).length,
     events: state.events.filter(e => e.date === d).length,
     memoChars: (state.dayNotes[d] || '').length,
-    ttCells: Object.keys(state.tt).length
+    ttCells: Object.keys(state.tt).length,
+    studyMin: (state.study[d] || []).reduce((t, x) => t + x.min, 0),
+    studySubjects: new Set((state.study[d] || []).map(x => x.subj)).size,
+    deviceLearnMin: state.device[d]?.learn || 0,
+    deviceFunMin: state.device[d]?.fun || 0,
+    vocabKnown: Object.keys(state.vocab).length
   };
 }
 

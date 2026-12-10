@@ -4,7 +4,8 @@
  * (시트의 [확장 프로그램 → Apps Script]로 열었다면 SPREADSHEET_ID는 비워 둬도 됨)
  * [배포 → 새 배포 → 웹 앱], 실행 계정: 나, 액세스 권한: 모든 사용자 로 배포한다.
  *
- * 받는 것: { token, days: [{ date, opens, todoTotal, todoDone, routineTotal, routineDone, events, memoChars, ttCells }] }
+ * 받는 것: { token, days: [{ date, opens, todoTotal, todoDone, routineTotal, routineDone, events, memoChars, ttCells,
+ *                         studyMin, studySubjects, deviceLearnMin, deviceFunMin, vocabKnown }] }
  * - token(구글 로그인 토큰)으로 구글에 직접 물어 '진짜 누구인지' 확인하고, 학교 계정만 받는다. 토큰은 저장하지 않는다.
  * - 같은 학생·같은 날짜는 새 줄을 쌓지 않고 덮어쓴다.
  */
@@ -14,8 +15,8 @@ const CLIENT_ID = '327751531099-1645shao88ar2sgutdfc1sb8gmdacc49.apps.googleuser
 // 저장할 구글 시트 주소의 /d/ 와 /edit 사이 값. 시트에 붙은 스크립트면 비워 둔다.
 const SPREADSHEET_ID = '';
 const SHEET = 'daily';
-const HEAD = ['받은 시각', '이메일', '학번', '학년', '반', '번호', '날짜', '접속', '할일 전체', '할일 완료', '루틴 전체', '루틴 완료', '일정 수', '메모 글자수', '시간표 칸수'];
-const NUMS = ['opens', 'todoTotal', 'todoDone', 'routineTotal', 'routineDone', 'events', 'memoChars', 'ttCells'];
+const HEAD = ['받은 시각', '이메일', '학번', '학년', '반', '번호', '날짜', '접속', '할일 전체', '할일 완료', '루틴 전체', '루틴 완료', '일정 수', '메모 글자수', '시간표 칸수', '공부 시간(분)', '공부 과목 수', '기기 학습용(분)', '기기 여가용(분)', '외운 단어 수'];
+const NUMS = ['opens', 'todoTotal', 'todoDone', 'routineTotal', 'routineDone', 'events', 'memoChars', 'ttCells', 'studyMin', 'studySubjects', 'deviceLearnMin', 'deviceFunMin', 'vocabKnown'];
 
 function doPost(e) {
   try {
@@ -68,6 +69,8 @@ function sheet() {
   const ss = SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(HEAD); sh.setFrozenRows(1); sh.getRange('G:G').setNumberFormat('yyyy-mm-dd'); }
+  // 열이 늘어난 버전으로 바꾸면 머리글만 새로 씀 (기존 열 순서는 그대로, 새 열은 뒤에 붙음)
+  else if (sh.getLastColumn() < HEAD.length) sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
   return sh;
 }
 

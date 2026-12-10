@@ -138,6 +138,8 @@ function vToday() {
       </form>
       ${googleHint()}
     </section>
+    ${studyCard(d)}
+    ${deviceCard(d)}
       <section class="card">
         <div class="ch"><h2>할 일</h2><span class="cnt">${todos.filter(t => t.done).length}/${todos.length}</span></div>
         <ul class="list">${todos.map(todoRow).join('') || `<li>${empty('오늘 꼭 할 일을 적어 보세요.')}</li>`}</ul>
@@ -164,6 +166,46 @@ function vToday() {
     ${miniMonth()}
     </div>
   </div>`;
+}
+
+/* ---------- 공부 시간 기록 ---------- */
+export const hm = min => (min >= 60 ? `${Math.floor(min / 60)}시간 ${min % 60 ? `${min % 60}분` : ''}` : `${min}분`).trim();
+export const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+const SUBJECTS = ['국어', '수학', '영어', '한국사', '통합사회', '통합과학', '과학탐구실험', '정보', '제2외국어', '독서', '기타'];
+const studyMin = d => (state.study[d] || []).reduce((t, x) => t + x.min, 0);
+function studyCard(d) {
+  const recs = state.study[d] || [], total = studyMin(d), T = state.timer;
+  const by = {}; recs.forEach(x => { by[x.subj] = (by[x.subj] || 0) + x.min; });
+  const subs = [...new Set([...Object.values(state.tt), ...SUBJECTS])].filter(Boolean);
+  const week = [...Array(7)].map((_, i) => U.addDays(d, i - 6)), wmax = Math.max(60, ...week.map(studyMin));
+  return `<section class="card study">
+      <div class="ch"><h2>공부 시간</h2><span class="cnt">${U.fmtMD(d)} · <b>${hm(total)}</b></span></div>
+      ${T ? `<div class="timer on"><span class="t-subj">${e(T.subj)}</span><b id="timerClock" class="t-clock">${clock(Date.now() - T.start)}</b>
+          <button class="btn" data-act="study-stop">■ 멈추고 기록</button><button class="linkish" data-act="study-cancel">취소</button></div>`
+        : `<div class="timer"><input id="studySubj" list="subjList" placeholder="과목 (예: 수학)" maxlength="12" aria-label="공부할 과목"><datalist id="subjList">${subs.map(s => `<option value="${e(s)}">`).join('')}</datalist>
+          <button class="btn" data-act="study-start">▶ 타이머 시작</button></div>`}
+      <ul class="list">${recs.map(x => `<li class="row"><span class="tt">${e(x.subj)}</span><span class="amt">${hm(x.min)}</span>${xb('del-study', `data-id="${x.id}"`)}</li>`).join('') || `<li>${empty('타이머를 켜거나 아래에 직접 적어 보세요.')}</li>`}</ul>
+      <form class="add" data-form="study"><input name="subj" list="subjList" placeholder="과목" required maxlength="12" aria-label="과목"><input name="min" type="number" min="1" max="720" placeholder="분" required class="w-day" aria-label="공부한 시간(분)"><button class="btn">추가</button></form>
+      ${Object.keys(by).length > 1 ? `<div class="sbar" aria-label="과목별 비율">${Object.entries(by).map(([s, m], i) => `<i style="flex:${m};--h:${(i * 47) % 360}" title="${e(s)} ${hm(m)}"></i>`).join('')}</div>` : ''}
+      <div class="week" aria-label="최근 7일 공부 시간">${week.map(w => `<div class="wk ${w === d ? 'on' : ''}"><span style="height:${Math.round(studyMin(w) / wmax * 100)}%"></span><small>${U.WEEK[U.dow(w)]}</small></div>`).join('')}</div>
+      <p class="hint-line">최근 7일 ${hm(week.reduce((t, w) => t + studyMin(w), 0))}</p>
+    </section>`;
+}
+
+/* ---------- 스마트 기기 사용 시간 기록 ---------- */
+function deviceCard(d) {
+  const v = { learn: 0, fun: 0, ...(state.device[d] || {}) }, total = v.learn + v.fun;
+  const row = (k, icon, name, ex) => `<div class="dev-row ${k}"><div class="dev-name"><b>${icon} ${name}</b><small>${ex}</small></div>
+      <div class="dev-ctl"><button class="pill sm" data-act="dev-add" data-k="${k}" data-n="-10" aria-label="${name} 10분 빼기">−10</button>
+      <input type="number" min="0" max="1440" value="${v[k] || ''}" placeholder="0" data-input="dev" data-k="${k}" aria-label="${name} 사용 시간(분)"><span>분</span>
+      <button class="pill sm" data-act="dev-add" data-k="${k}" data-n="10">+10</button><button class="pill sm" data-act="dev-add" data-k="${k}" data-n="30">+30</button></div></div>`;
+  return `<section class="card device">
+      <div class="ch"><h2>스마트 기기 사용 시간</h2><span class="cnt">${U.fmtMD(d)} · <b>${hm(total)}</b></span></div>
+      ${row('learn', '📚', '학습용', '인강·검색·학습 앱')}
+      ${row('fun', '🎮', '여가용', 'SNS·게임·영상')}
+      ${total ? `<div class="dbar"><i class="learn" style="flex:${v.learn}"></i><i class="fun" style="flex:${v.fun}"></i></div><p class="hint-line">학습용 ${Math.round(v.learn / total * 100)}% · 여가용 ${Math.round(v.fun / total * 100)}%</p>` : ''}
+      <p class="hint-line">휴대폰 설정의 <b>스크린 타임 / 디지털 웰빙</b>에서 본 시간을 적으면 더 정확해요.</p>
+    </section>`;
 }
 
 /* ---------- 오늘 탭의 영어 단어 30 ---------- */

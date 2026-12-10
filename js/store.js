@@ -37,7 +37,10 @@ export function blank() {
       { id: uid(), title: '수행평가 보고서', qty: '1부', done: false }
     ] }],
     tt: {},                       // 수업 시간표 { '요일-교시': '과목' }
-    vocab: {},                    // 외운 영어 단어 { word: 1 }
+    vocab: {},                    // 외운 영어 단어 { word: 외운(복습한) 날짜 'YYYY-MM-DD' } (예전 값 1 = 오래전)
+    study: {},                    // 공부 시간 { 날짜: [{ id, subj, min }] }
+    timer: null,                  // 공부 타이머 { subj, start(ms), date }
+    device: {},                   // 스마트 기기 사용 시간 { 날짜: { learn: 분, fun: 분 } }
     settings: { calendarId: 'primary', defaultSync: true, research: false }
   };
 }
@@ -50,7 +53,8 @@ export function normalize(s) {
   o.settings = { ...b.settings, ...(s.settings || {}) };
   for (const k of ['routine', 'events', 'gDeleted', 'todos', 'pages', 'shopping']) if (!Array.isArray(o[k])) o[k] = [];
   for (const k of ['incomes', 'bills', 'expenses']) if (!Array.isArray(o.money[k])) o.money[k] = [];
-  for (const k of ['done', 'dayNotes', 'tt', 'vocab']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  for (const k of ['done', 'dayNotes', 'tt', 'vocab', 'study', 'device']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  if (!o.timer || typeof o.timer !== 'object' || !o.timer.start) o.timer = null;
   if (!o.money.paid || typeof o.money.paid !== 'object') o.money.paid = {};
   return o;
 }
