@@ -1,6 +1,7 @@
 /**
  * 이룸 학습 플래너 — 연구 데이터 수집기
- * guam@guam.dge.hs.kr 계정의 구글 시트에서 [확장 프로그램 → Apps Script]로 열어 이 코드를 붙여 넣고
+ * guam@guam.dge.hs.kr 계정으로 script.google.com에서 새 프로젝트를 만들어 붙여 넣고 SPREADSHEET_ID를 채운 뒤
+ * (시트의 [확장 프로그램 → Apps Script]로 열었다면 SPREADSHEET_ID는 비워 둬도 됨)
  * [배포 → 새 배포 → 웹 앱], 실행 계정: 나, 액세스 권한: 모든 사용자 로 배포한다.
  *
  * 받는 것: { token, days: [{ date, opens, todoTotal, todoDone, routineTotal, routineDone, events, memoChars, ttCells }] }
@@ -10,6 +11,8 @@
 const DOMAIN = 'guam.dge.hs.kr';
 // 플래너 js/config.js 의 GOOGLE_CLIENT_ID 와 같아야 한다 (다른 앱의 토큰으로 위장하는 것을 막음)
 const CLIENT_ID = '327751531099-1645shao88ar2sgutdfc1sb8gmdacc49.apps.googleusercontent.com';
+// 저장할 구글 시트 주소의 /d/ 와 /edit 사이 값. 시트에 붙은 스크립트면 비워 둔다.
+const SPREADSHEET_ID = '';
 const SHEET = 'daily';
 const HEAD = ['받은 시각', '이메일', '학번', '학년', '반', '번호', '날짜', '접속', '할일 전체', '할일 완료', '루틴 전체', '루틴 완료', '일정 수', '메모 글자수', '시간표 칸수'];
 const NUMS = ['opens', 'todoTotal', 'todoDone', 'routineTotal', 'routineDone', 'events', 'memoChars', 'ttCells'];
@@ -62,7 +65,7 @@ function parseId(email) {
 }
 
 function sheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(HEAD); sh.setFrozenRows(1); sh.getRange('G:G').setNumberFormat('yyyy-mm-dd'); }
   return sh;
