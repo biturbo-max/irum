@@ -79,14 +79,13 @@ small { font-size: 12px; }
 
 /* ---------- 카드 ---------- */
 .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; }
-.card::before, .riro::before {
+.card::before {
   content: ""; position: absolute; top: -11px; left: 50%; width: 92px; height: 22px; transform: translateX(-50%) rotate(-2.5deg);
   background: linear-gradient(90deg, rgba(216, 162, 62, .45), rgba(216, 162, 62, .32)); border-left: 2px dashed rgba(255, 255, 255, .6); border-right: 2px dashed rgba(255, 255, 255, .6);
 }
 /* 모든 카드 위 테이프: 번갈아 기울여 손으로 붙인 느낌 */
 .col > :nth-child(even)::before, .vocab-page .card::before { transform: translateX(-50%) rotate(2deg); }
-.hero::before { top: -3px; }
-.riro::before { background: linear-gradient(90deg, rgba(240, 208, 150, .92), rgba(240, 208, 150, .8)); }
+.hero::before { content: none; }   /* 맨 위 날짜 카드와 리로스쿨 배너에는 테이프 없음 */
 .ch { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .ch h2 { font-size: 18px; }
 .ch > :last-child:not(h2) { margin-left: auto; }
