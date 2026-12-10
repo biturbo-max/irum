@@ -79,10 +79,14 @@ small { font-size: 12px; }
 
 /* ---------- 카드 ---------- */
 .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; }
-.card.tape::before {
+.card::before, .riro::before {
   content: ""; position: absolute; top: -11px; left: 50%; width: 92px; height: 22px; transform: translateX(-50%) rotate(-2.5deg);
   background: linear-gradient(90deg, rgba(216, 162, 62, .45), rgba(216, 162, 62, .32)); border-left: 2px dashed rgba(255, 255, 255, .6); border-right: 2px dashed rgba(255, 255, 255, .6);
 }
+/* 모든 카드 위 테이프: 번갈아 기울여 손으로 붙인 느낌 */
+.col > :nth-child(even)::before, .vocab-page .card::before { transform: translateX(-50%) rotate(2deg); }
+.hero::before { top: -3px; }
+.riro::before { background: linear-gradient(90deg, rgba(240, 208, 150, .92), rgba(240, 208, 150, .8)); }
 .ch { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .ch h2 { font-size: 18px; }
 .ch > :last-child:not(h2) { margin-left: auto; }
@@ -269,11 +273,11 @@ a.up-t:hover { text-decoration: underline; }
 .sch-t { color: var(--plum); font-weight: 600; }
 
 /* ---------- 구암 리로스쿨 배너 ---------- */
-.riro { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; text-decoration: none; color: #fff;
+.riro { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; text-decoration: none; color: #fff;
   background: linear-gradient(135deg, #2F4A6B 0%, #3D6189 100%); box-shadow: 0 10px 24px -12px rgba(31, 52, 80, .7); transition: transform .15s, box-shadow .15s; }
 .riro:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -12px rgba(31, 52, 80, .8); }
 .riro:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.riro-mark { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: #fff; color: #2F4A6B; font-size: 24px; font-weight: 900; font-family: Georgia, serif; }
+.riro-mark { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; text-align: center; background: #fff; color: #2F4A6B; font-size: 12.5px; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
 .riro-txt { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
 .riro-txt small { font-size: 11.5px; color: rgba(255, 255, 255, .75); }
 .riro-txt b { font-size: 19px; letter-spacing: -.01em; }

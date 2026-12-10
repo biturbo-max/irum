@@ -195,7 +195,7 @@ function vVocab() {
 /* ---------- 오늘 탭 오른쪽: 구암 리로스쿨 배너 ---------- */
 function riroBanner() {
   return `<a class="riro" href="https://guam.riroschool.kr" target="_blank" rel="noopener" aria-label="구암 리로스쿨 새 창으로 열기">
-      <span class="riro-mark" aria-hidden="true">R</span>
+      <span class="riro-mark" aria-hidden="true">리로<br>스쿨</span>
       <span class="riro-txt"><small>가정통신문 · 교내활동 공지 · 진로진학</small><b>구암 리로스쿨</b><em>guam.riroschool.kr</em></span>
       <span class="riro-go" aria-hidden="true">↗</span>
     </a>`;
