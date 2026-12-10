@@ -91,6 +91,7 @@ const A = {
   'to-today': () => { ui.date = U.today(); ui.cal = ui.date.slice(0, 7); },
   'cal-month': ({ n }) => { ui.cal = U.shiftMonth(ui.cal, +n); },
   'up-filter': ({ f }) => { ui.upFilter = f; },
+  'tt-edit': () => { ui.ttEdit = !ui.ttEdit; if (ui.ttEdit) setTimeout(() => $('[data-input="tt"]')?.focus()); },
 
   'toggle-routine': ({ id, d }) => { const m = state.done[d] || (state.done[d] = {}); m[id] ? delete m[id] : (m[id] = 1); commit(); },
   'del-routine': ({ id }) => { if (!confirm('매일 반복하는 일정이에요. 모든 날짜에서 지울까요?')) return 'skip'; state.routine = without(state.routine, id); commit(); },
@@ -232,6 +233,7 @@ document.addEventListener('input', ev => {
   const v = t.value;
   if (k === 'day-note') { v.trim() ? (state.dayNotes[ui.date] = v) : delete state.dayNotes[ui.date]; }
   if (k === 'page-title' || k === 'page-body') { const p = byId(state.pages, t.dataset.id); if (p) { p[k === 'page-title' ? 'title' : 'body'] = v; p.updatedAt = Date.now(); } }
+  if (k === 'tt') { v.trim() ? (state.tt[t.dataset.k] = v.trim()) : delete state.tt[t.dataset.k]; }
   if (k === 'list-title') { const L = byId(state.shopping, t.dataset.id); if (L && v.trim()) L.title = v.trim(); }
   commit();
 });

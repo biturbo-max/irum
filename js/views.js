@@ -3,7 +3,7 @@ import { state, meta } from './store.js';
 import { ui } from './ui.js';
 import { status, isLive } from './sync.js';
 import { HOLIDAYS } from './holidays.js';
-import { TT_YEAR, PERIODS, LESSONS, lessonAt, lessonsOn } from './timetable.js';
+import { TT_YEAR, PERIODS, subjectAt, lessonsOn } from './timetable.js';
 import * as U from './util.js';
 
 const e = U.esc;
@@ -156,15 +156,17 @@ function vToday() {
 
 /* ---------- 오늘 탭의 수업 시간표 ---------- */
 function timetable(d) {
-  if (!LESSONS.length) return ''; // 시간표를 비워 두면 카드를 숨김
+  const edit = ui.ttEdit, blank = !Object.keys(state.tt).length;
   const today = U.dow(d), hasClass = lessonsOn(d).length > 0;
   const head = ['월', '화', '수', '목', '금'].map((w, i) => `<th scope="col" class="${hasClass && today === i + 1 ? 'now' : ''}">${w}</th>`).join('');
   const rows = PERIODS.map(([s, t], i) => `<tr><th scope="row"><b>${i + 1}</b><small>${s}</small></th>${[1, 2, 3, 4, 5].map(day => {
-    const l = lessonAt(day, i + 1), cls = [hasClass && day === today && 'now', l && 'has'].filter(Boolean).join(' ');
-    return `<td class="${cls}">${l ? `<span>${e(l[2])}</span>${l[3] ? `<small>${e(l[3])}</small>` : ''}` : ''}</td>`;
+    const s = subjectAt(day, i + 1), cls = [hasClass && day === today && 'now', s && 'has'].filter(Boolean).join(' ');
+    if (edit) return `<td class="${cls}"><input data-input="tt" data-k="${day}-${i + 1}" value="${e(s)}" maxlength="8" aria-label="${'월화수목금'[day - 1]}요일 ${i + 1}교시 과목"></td>`;
+    return `<td class="${cls}">${s ? `<span>${e(s)}</span>` : ''}</td>`;
   }).join('')}</tr>`).join('');
   return `<section class="card ttable">
-      <div class="ch"><h2>수업 시간표</h2><span class="cnt">${TT_YEAR}</span></div>
+      <div class="ch"><h2>수업 시간표</h2><span class="cnt">${TT_YEAR}</span><button class="pill" data-act="tt-edit">${edit ? '다 됐어요' : '✏️ 고치기'}</button></div>
+      ${edit ? '<p class="hint">칸을 눌러 과목을 적으세요. 비우면 그 시간은 지워져요.</p>' : blank ? '<p class="hint"><b>✏️ 고치기</b>를 눌러 내 시간표를 채워 보세요. 하루 일정에도 수업이 보여요.</p>' : ''}
       <table><thead><tr><th scope="col"><span class="sr">교시</span></th>${head}</tr></thead><tbody>${rows}</tbody></table>
     </section>`;
 }

@@ -251,6 +251,10 @@ a.up-t:hover { text-decoration: underline; }
 .ttable td.has.now { background: var(--accent-soft); }
 .ttable td span { display: block; font-weight: 700; color: var(--ink); }
 .ttable td small { font-size: 11px; color: var(--muted); }
+
+.ttable .hint { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.ttable td input { width: 100%; height: 100%; min-height: 40px; border: 0; background: transparent; text-align: center; font: inherit; font-weight: 700; color: var(--ink); border-radius: 8px; padding: 0 2px; }
+.ttable td input:focus { outline: 2px solid var(--accent); background: var(--card); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- 다가오는 일정 ---------- */

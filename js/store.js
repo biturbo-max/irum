@@ -36,6 +36,7 @@ export function blank() {
       { id: uid(), title: '체육복', qty: '', done: false },
       { id: uid(), title: '수행평가 보고서', qty: '1부', done: false }
     ] }],
+    tt: {},                       // 수업 시간표 { '요일-교시': '과목' }
     settings: { calendarId: 'primary', defaultSync: true }
   };
 }
@@ -48,7 +49,7 @@ export function normalize(s) {
   o.settings = { ...b.settings, ...(s.settings || {}) };
   for (const k of ['routine', 'events', 'gDeleted', 'todos', 'pages', 'shopping']) if (!Array.isArray(o[k])) o[k] = [];
   for (const k of ['incomes', 'bills', 'expenses']) if (!Array.isArray(o.money[k])) o.money[k] = [];
-  for (const k of ['done', 'dayNotes']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  for (const k of ['done', 'dayNotes', 'tt']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
   if (!o.money.paid || typeof o.money.paid !== 'object') o.money.paid = {};
   return o;
 }
