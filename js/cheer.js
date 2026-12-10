@@ -4,7 +4,7 @@ import { schoolOn } from './school.js';
 import * as U from './util.js';
 
 const EXAM_RE = /고사|시험|평가|수능/;
-const examSoon = d => [...Array(7)].some((_, i) => schoolOn(U.addDays(d, i)).some(x => EXAM_RE.test(x.name)));
+export const examSoon = d => [...Array(7)].some((_, i) => schoolOn(U.addDays(d, i)).some(x => EXAM_RE.test(x.name)));
 
 // { exam: 시험 기간인지, en: 영어 문장(없으면 ''), ko: 한국어 문장 또는 번역 }
 export function cheerFor(d) {

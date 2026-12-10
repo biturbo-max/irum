@@ -9,6 +9,7 @@ import { mealsOn } from './meal.js';
 import * as V from './vocab.js';
 import { schoolOn, schoolStarts, schoolLabel } from './school.js';
 import { cheerFor } from './cheer.js';
+import { artFor } from './art.js';
 import { SCHOOL } from './config.js';
 
 const e = U.esc;
@@ -109,6 +110,7 @@ function vToday() {
       <div><p class="eyebrow">${U.fmtFull(d)}${HOLIDAYS[d] ? ` · <span class="sun">${e(HOLIDAYS[d])}</span>` : ''}${schoolOn(d).map(x => ` · <span class="sch-t">${e(x.name)}</span>`).join('')}</p>
       <h1>${greet}${state.name && isT ? `, <span class="name">${e(state.name)}</span>님` : ''}</h1>${cheerLine(d)}</div>
     </div>
+    ${heroArt(d)}
     <div class="hero-prog" style="--p:${pct}">
       <div class="ring"><b>${pct}<small>%</small></b></div>
       <p>${fin} / ${total} 완료</p>
@@ -214,6 +216,12 @@ function mealCard(d) {
       <div class="ch"><h2>${d === U.today() ? '오늘의' : U.fmtMD(d) + '의'} 학교급식</h2><span class="cnt">${e(SCHOOL.name)}</span></div>
       ${body}
     </section>`;
+}
+
+/* ---------- 오늘 카드 일러스트 (계절·명절·기념일·학사일정) ---------- */
+function heroArt(d) {
+  const a = artFor(d);
+  return `<figure class="hero-art">${a.svg}<figcaption>${a.label}</figcaption></figure>`;
 }
 
 /* ---------- 오늘의 응원 (히어로 카드) ---------- */

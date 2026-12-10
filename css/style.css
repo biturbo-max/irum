@@ -167,6 +167,9 @@ input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; m
 .cheer-en { font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.35; color: var(--accent-d); }
 .cheer-ko { font-size: 13px; color: var(--muted); }
 .cheer-tag { justify-self: start; margin-bottom: 2px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent-d); }
+.hero-art { flex: none; width: 200px; margin: -10px 0; position: relative; z-index: 1; display: grid; justify-items: center; }
+.hero-art svg { width: 100%; height: auto; display: block; }
+.hero-art figcaption { margin-top: -2px; padding: 1px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--accent-d); background: var(--accent-soft); }
 .hero-prog { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; z-index: 1; }
 .hero-prog p { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
 .ring { --deg: calc(var(--p) * 3.6deg); width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--sage) var(--deg), var(--line-2) 0); }
@@ -461,6 +464,10 @@ dialog .opt { margin-bottom: 14px; }
   .grid > .col-wide { grid-template-columns: 1fr; }
   .hero { padding: 20px; gap: 14px; }
   .hero h1 { font-size: 22px; }
+  .hero { flex-wrap: wrap; }
+  .hero-date { flex-basis: 100%; }
+  .hero-art { width: 150px; margin: 0 auto 0 0; }   /* 휴대폰: 그림과 진행률을 아래 줄에 나란히 */
+  .hero-prog { margin-left: auto; }
   .stamp { font-size: 34px; padding: 8px 10px 4px; }
   .ring { width: 68px; height: 68px; }
   .ring b { width: 54px; height: 54px; font-size: 19px; }
